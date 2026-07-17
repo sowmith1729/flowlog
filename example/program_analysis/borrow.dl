@@ -91,7 +91,7 @@
 subset(origin1, origin2, point) :-
     subset_base(origin1, origin2, point).
 origin_contains_loan_on_entry(origin, loan, point) :-
-    loan_issued_at(loan, origin, point).
+    loan_issued_at(origin, loan, point).  // fix: no swap (real polonius naive.rs)
 placeholder_origin(origin) :-
     universal_region(origin).
 known_placeholder_subset(x, z) :-
@@ -99,7 +99,7 @@ known_placeholder_subset(x, z) :-
     known_placeholder_subset(y, z).
 subset(origin1, origin3, point) :-
     subset(origin1, origin2, point),
-    subset_base(origin2, origin3, point),
+    subset(origin2, origin3, point),  // fix: subset (full TC), not subset_base (real polonius naive.rs)
     origin1 != origin3.
 subset(origin1, origin2, point2) :-
     subset(origin1, origin2, point1),
@@ -164,7 +164,7 @@ var_drop_live_on_entry(Var, SourceNode) :-
 // ========================================================
 // initialization logic (initialization.rs)
 // Step 1: compute transitive closures of path operations
-ancestor_path(x, y) :- child_path(x, y).
+ancestor_path(y, x) :- child_path(x, y).  // fix: base swapped to (parent,child) (real polonius initialization.rs)
 path_moved_at(x, y) :- path_moved_at_base(x, y).
 path_assigned_at(x, y) :- path_assigned_at_base(x, y).
 path_accessed_at(x, y) :- path_accessed_at_base(x, y).
@@ -202,4 +202,5 @@ var_maybe_partly_initialized_on_exit(var, point) :-
     path_begins_with_var(path, var).
 move_error(Path, TargetNode) :-
     path_maybe_uninitialized_on_exit(Path, SourceNode),
-    cfg_edge(SourceNode, TargetNode).
+    cfg_edge(SourceNode, TargetNode),
+    path_accessed_at(Path, TargetNode).  // fix: access filter (real polonius initialization.rs)

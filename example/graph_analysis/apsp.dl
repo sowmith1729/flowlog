@@ -1,0 +1,9 @@
+.decl edge(src: int32, dest: int32, weight: int32)
+.input edge(IO="file", filename="Arc.csv", delimiter=",")
+
+.decl apsp(src: int32, dest: int32, dist: int32)
+
+apsp(x, y, min(w))     :- edge(x, y, w).
+apsp(x, z, min(d + w)) :- apsp(x, y, d), edge(y, z, w).
+
+.printsize apsp
